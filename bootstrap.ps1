@@ -1,4 +1,4 @@
-﻿# Run ONCE per PC, as admin. Installs a hidden agent (no window, no tray), opens the LAN port
+# Run ONCE per PC, as admin. Installs a hidden agent (no window, no tray), opens the LAN port
 # on ALL network profiles, and self-updates agent.ps1 from GitHub on every launch.
 param(
     [Parameter(Mandatory)][string]$Repo,    # "owner/name"
