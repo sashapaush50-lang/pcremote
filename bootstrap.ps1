@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory)][string]$Repo,    # "owner/name"
     [Parameter(Mandatory)][string]$Token,   # same string on every PC
-    [string]$Branch = 'main'
+    [string]$Branch = 'main',
+    [switch]$Hub                             # create the desktop dashboard shortcut (only on your own PC)
 )
 $ErrorActionPreference = 'Stop'
 $Port = 8765
@@ -41,9 +42,12 @@ New-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' -Name PCR
 
 Start-Process wscript.exe "`"$dir\launcher.vbs`""
 
-# Desktop shortcut that opens the dashboard on THIS machine only (localhost).
-$hubUrl = "http://localhost:$Port/hub?t=$($Token.Trim())"
-$lnk = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Мої ПК.url'
-"[InternetShortcut]`r`nURL=$hubUrl" | Set-Content $lnk -Encoding ascii
-
-Write-Host "PC Remote installed on $env:COMPUTERNAME. Open the 'Мої ПК' shortcut on the desktop."
+# Desktop shortcut that opens the dashboard on THIS machine only (localhost) — only with -Hub.
+if ($Hub) {
+    $hubUrl = "http://localhost:$Port/hub?t=$($Token.Trim())"
+    $lnk = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Мої ПК.url'
+    "[InternetShortcut]`r`nURL=$hubUrl" | Set-Content $lnk -Encoding ascii
+    Write-Host "PC Remote installed on $env:COMPUTERNAME. Open the 'Мої ПК' shortcut on the desktop."
+} else {
+    Write-Host "PC Remote agent installed on $env:COMPUTERNAME (background only, no shortcut)."
+}
